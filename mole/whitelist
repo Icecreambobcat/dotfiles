@@ -10,11 +10,3 @@ FINDER_METADATA
 /Users/icecreambobcat/Library/Caches/com.apple.finder
 /Users/icecreambobcat/Library/Mobile Documents*
 /Users/icecreambobcat/Library/Caches/tlrc
-
-# Preserve Zsh completion dumps and cached completions, including Homebrew formulae/casks.
-/Users/icecreambobcat/.zcompdump*
-/Users/icecreambobcat/.oh-my-zsh/cache
-
-# Preserve Homebrew API indexes used to rebuild completion lists.
-# Mole also skips its delegated brew cleanup when this child path is protected.
-/Users/icecreambobcat/Library/Caches/Homebrew/api
