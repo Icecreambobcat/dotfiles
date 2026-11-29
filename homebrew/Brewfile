@@ -16,10 +16,6 @@ brew "actionlint"
 brew "readline"
 # Download with resuming and segmented downloading
 brew "aria2"
-# C library of Git core methods that is re-entrant and linkable
-brew "libgit2"
-# Cryptography and SSL/TLS Toolkit
-brew "openssl@3"
 # Clone of cat(1) with syntax highlighting and Git integration
 brew "bat"
 # Generate compilation database for clang tooling
@@ -34,10 +30,6 @@ brew "zstd"
 brew "webp"
 # Versatile and fast Unicode/ASCII/ANSI graphics renderer
 brew "chafa"
-# Open-source, cross-platform JavaScript runtime environment
-brew "node"
-# CLI tool for Cloudflare Workers
-brew "cloudflare-wrangler"
 # Cross-platform make
 brew "cmake"
 # Create and run Linux containers using lightweight virtual machines
@@ -54,6 +46,10 @@ brew "ghostscript"
 brew "djvu2pdf"
 # Perl lib for reading and writing EXIF metadata
 brew "exiftool"
+# C library of Git core methods that is re-entrant and linkable
+brew "libgit2"
+# Cryptography and SSL/TLS Toolkit
+brew "openssl@3"
 # Modern, maintained replacement for ls
 brew "eza"
 # Like neofetch, but much faster because written mostly in C
@@ -132,6 +128,8 @@ brew "mpv"
 brew "navi"
 # Ambitious Vim-fork focused on extensibility and agility
 brew "neovim"
+# Open-source, cross-platform JavaScript runtime environment
+brew "node"
 # Retrieves currently playing media, and simulates media actions
 brew "nowplaying-cli"
 # Package for scientific computing with Python
@@ -190,6 +188,8 @@ brew "unar"
 brew "uv"
 # Internet file retriever
 brew "wget"
+# CLI tool for Cloudflare Workers
+brew "wrangler"
 # Blazing fast terminal file manager written in Rust, based on async I/O
 brew "yazi"
 # Pluggable terminal workspace, with terminal multiplexer as the base feature
