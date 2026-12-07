@@ -48,8 +48,6 @@ brew "djvu2pdf"
 brew "exiftool"
 # C library of Git core methods that is re-entrant and linkable
 brew "libgit2"
-# Cryptography and SSL/TLS Toolkit
-brew "openssl@3"
 # Modern, maintained replacement for ls
 brew "eza"
 # Like neofetch, but much faster because written mostly in C
@@ -136,6 +134,8 @@ brew "nowplaying-cli"
 brew "numpy"
 # Create, run, and share large language models (LLMs)
 brew "ollama"
+# Cryptography and SSL/TLS Toolkit
+brew "openssl@3"
 # Password manager
 brew "pass"
 # Highly capable, feature-rich programming language
@@ -246,15 +246,25 @@ cask "discord"
 cask "docker-desktop"
 # Launcher for *Epic Games* games
 cask "epic-games"
+# Rounded sans serif display typeface for Latin, Greek and Cyrillic
 cask "font-comfortaa"
+# Squarish sans serif typeface with variable weight
 cask "font-exo"
+# JetBrains Mono patched with Nerd Fonts developer icons
 cask "font-jetbrains-mono-nerd-font"
+# Geometric sans serif typeface for Latin and Cyrillic
 cask "font-montserrat"
+# Geometric sans serif typeface for Latin and Cyrillic
 cask "font-raleway"
+# Monospaced San Francisco typeface for code and terminals
 cask "font-sf-mono"
+# San Francisco system typeface for Apple platforms
 cask "font-sf-pro"
+# Application icon font for SketchyBar
 cask "font-sketchybar-app-font"
+# Transitional serif typeface for Latin, Greek and Cyrillic
 cask "font-source-serif-4"
+# Icon-only font providing Nerd Fonts symbols for terminal fallback
 cask "font-symbols-only-nerd-font"
 # Update maps and software, sync with Garmin Connect and register your device
 cask "garmin-express"
