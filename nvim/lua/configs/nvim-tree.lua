@@ -5,7 +5,7 @@ require("nvim-tree").setup {
   sync_root_with_cwd = true,
   update_focused_file = {
     enable = true,
-    update_root = false,
+    update_root = { enable = false },
   },
   -- view = {
   --   adaptive_size = true,
@@ -17,7 +17,7 @@ require("nvim-tree").setup {
   },
   renderer = {
     root_folder_label = false,
-    highlight_git = true,
+    highlight_git = "name",
     indent_markers = { enable = true },
     icons = {
       glyphs = {

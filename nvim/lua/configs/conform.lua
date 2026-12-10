@@ -1,4 +1,5 @@
-local options = {
+return {
+  formatters = { latexindent = {} },
   formatters_by_ft = {
     lua = { "stylua" },
     css = { "prettier" },
@@ -22,7 +23,3 @@ local options = {
   --   timeout_ms = 500,
   -- },
 }
-
-require("conform").setup(options)
-
-require("conform").formatters.latexindent = {}

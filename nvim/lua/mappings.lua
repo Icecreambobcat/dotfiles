@@ -114,3 +114,8 @@ end, { silent = true })
 map("c", "<S-Enter>", function()
   require("noice").redirect(vim.fn.getcmdline())
 end, { desc = "Redirect Cmdline" })
+
+map({ "n", "v", "c" }, "<C-q>", function()
+  local mc_ns = vim.api.nvim_create_namespace "nvim.multicursor"
+  vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+end)

@@ -104,7 +104,36 @@ local options = {
     -- excluded_groups = { "terminal (t)", "autopairs", "Nvim", "Opens" }, -- can add group name or with mode
   },
 
-  mason = { pkgs = {} },
+  mason = {
+    pkgs = {
+      "gh",
+      "bash-language-server",
+      "beautysh",
+      "bibtex-tidy",
+      "black",
+      "clang-format",
+      "clangd",
+      "cpplint",
+      "css-lsp",
+      "debugpy",
+      "ruff",
+      "html-lsp",
+      "latexindent",
+      "ltex-ls",
+      "lua-language-server",
+      "luacheck",
+      "markdown-oxide",
+      "markdownlint",
+      "pgformatter",
+      "postgres-language-server",
+      "prettier",
+      "pyright",
+      "stylua",
+      "texlab",
+      "typescript-language-server",
+      "json-lsp",
+    },
+  },
 
   colorify = {
     enabled = true,
@@ -114,5 +143,4 @@ local options = {
   },
 }
 
-local status, chadrc = pcall(require, "chadrc")
-return vim.tbl_deep_extend("force", options, status and chadrc or {})
+return options

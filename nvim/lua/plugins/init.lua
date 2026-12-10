@@ -1,3 +1,11 @@
+local function toggle_diffview(cmd)
+  if next(require("diffview.lib").views) == nil then
+    vim.cmd(cmd)
+  else
+    vim.cmd "DiffviewClose"
+  end
+end
+
 return {
   {
     "nvim-tree/nvim-tree.lua",
@@ -13,8 +21,8 @@ return {
   {
     "stevearc/conform.nvim",
     -- event = 'BufWritePre', -- uncomment for format on save
-    config = function()
-      require "configs.conform"
+    opts = function()
+      return require "configs.conform"
     end,
   },
   -- These are some examples, uncomment them if you want to see them work!
@@ -24,43 +32,12 @@ return {
       require "configs.lspconfig"
     end,
   },
-  --
-  {
-    "williamboman/mason.nvim",
-    opts = {
-      ensure_installed = {
-        "gh",
-        "bash-language-server",
-        "beautysh",
-        "bibtex-tidy",
-        "black",
-        "clang-format",
-        "clangd",
-        "cpplint",
-        "css-lsp",
-        "debugpy",
-        "ruff",
-        "html-lsp",
-        "latexindent",
-        "ltex-ls",
-        "lua-language-server",
-        "luacheck",
-        "markdown-oxide",
-        "markdownlint",
-        "pgformatter",
-        "postgres-language-server",
-        "prettier",
-        "pyright",
-        "stylua",
-        "texlab",
-        "typescript-language-server",
-        "json-lsp",
-      },
-    },
-  },
-  --
   {
     "nvim-treesitter/nvim-treesitter",
+    lazy = false,
+    cmd = function()
+      return { "TSInstall" }
+    end,
     opts = {
       ensure_installed = {
         "vim",
@@ -81,7 +58,6 @@ return {
         "scss",
         "graphql",
         "dockerfile",
-        "lua",
         "java",
         "php",
         "ruby",
@@ -91,35 +67,22 @@ return {
         "dart",
         "elixir",
         "go",
-        "graphql",
         "haskell",
-        "html",
-        "java",
-        "javascript",
-        "json",
         "kotlin",
         "latex",
         "ledger",
         "nix",
         "ocaml",
-        "php",
         "python",
         "regex",
         "rst",
-        "ruby",
-        "rust",
         "scala",
-        "scss",
         "sparql",
         "supercollider",
         "surface",
         "swift",
         "teal",
-        "toml",
-        "tsx",
-        "typescript",
         "vue",
-        "yaml",
         "zig",
       },
     },
@@ -136,66 +99,43 @@ return {
     end,
   },
   {
-    "Exafunction/windsurf.nvim",
-    event = { "InsertEnter" },
+    "zbirenbaum/copilot.lua",
+    url = "git@github.com:zbirenbaum/copilot.lua.git",
+    event = "InsertEnter",
+    cmd = "Copilot",
+    main = "copilot",
     keys = {
-      { "<M-CR>", mode = { "n", "i" }, "<cmd>Codeium Chat<CR>" },
+      { "<leader>cp", "<cmd>Copilot panel<CR>", desc = "Open Copilot suggestions panel" },
     },
-    dependencies = {
-      "nvim-lua/plenary.nvim",
-      "hrsh7th/nvim-cmp",
+    opts = {
+      panel = { keymap = { open = false } },
+      suggestion = {
+        auto_trigger = true,
+        debounce = 75,
+        keymap = {
+          accept = "<C-/>",
+          dismiss = "<C-x>",
+          next = "<C-.>",
+          prev = "<C-,>",
+        },
+      },
     },
-    config = function()
-      require("codeium").setup {
-        workspace_root = {
-          use_lsp = true,
-          find_root = nil,
-          paths = {
-            ".git",
-          },
-        },
-        -- Optionally disable cmp source if using virtual text only
-        enable_cmp_source = false,
-        enable_chat = true,
-        virtual_text = {
-          enabled = true,
-
-          -- These are the defaults
-
-          -- Set to true if you never want completions to be shown automatically.
-          manual = false,
-          -- A mapping of filetype to true or false, to enable virtual text.
-          filetypes = {},
-          -- Whether to enable virtual text of not for filetypes not specifically listed above.
-          default_filetype_enabled = true,
-          -- How long to wait (in ms) before requesting completions after typing stops.
-          idle_delay = 75,
-          -- Priority of the virtual text. This usually ensures that the completions appear on top of
-          -- other plugins that also add virtual text, such as LSP inlay hints, but can be modified if
-          -- desired.
-          virtual_text_priority = 65535,
-          -- Set to false to disable all key bindings for managing completions.
-          map_keys = true,
-          -- The key to press when hitting the accept keybinding but no completion is showing.
-          -- Defaults to \t normally or <c-n> when a popup is showing.
-          accept_fallback = nil,
-          -- Key bindings for managing completions in virtual text mode.
-          key_bindings = {
-            -- Accept the current completion.
-            accept = "<C-/>",
-            -- Accept the next word.
-            accept_word = false,
-            -- Accept the next line.
-            accept_line = false,
-            -- Clear the virtual text.
-            clear = "<C-x>",
-            -- Cycle to the next completion.
-            next = "<C-.>",
-            -- Cycle to the previous completion.
-            prev = "<C-,>",
-          },
-        },
-      }
+    init = function()
+      local group = vim.api.nvim_create_augroup("CopilotBlinkMenu", { clear = true })
+      vim.api.nvim_create_autocmd("User", {
+        group = group,
+        pattern = { "BlinkCmpMenuOpen", "BlinkCmpMenuClose" },
+        callback = function(event)
+          vim.b[event.buf].copilot_suggestion_hidden = event.match == "BlinkCmpMenuOpen"
+        end,
+      })
+      vim.keymap.set({ "n", "i" }, "<M-CR>", function()
+        if vim.fn.executable("copilot") ~= 1 then
+          vim.notify("GitHub Copilot CLI is not on PATH", vim.log.levels.WARN)
+          return
+        end
+        Snacks.terminal.toggle({ "copilot" }, { cwd = vim.fn.getcwd() })
+      end, { desc = "Toggle GitHub Copilot CLI" })
     end,
   },
   {
@@ -254,7 +194,6 @@ return {
       --   -- make sure to set opts so that lazy.nvim calls blink.compat's setup
       --   opts = {},
       -- },
-      -- { "Exafunction/windsurf.nvim" },
     },
     opts = {
       enabled = function()
@@ -270,10 +209,6 @@ return {
           "buffer",
           "snippets",
           "path",
-          -- "codeium",
-        },
-        providers = {
-          -- codeium = { name = "Codeium", module = "codeium.blink", async = true },
         },
       },
       snippets = {
@@ -289,13 +224,6 @@ return {
       {
         "<leader>dv",
         function()
-          local function toggle_diffview(cmd)
-            if next(require("diffview.lib").views) == nil then
-              vim.cmd(cmd)
-            else
-              vim.cmd "DiffviewClose"
-            end
-          end
           toggle_diffview "DiffviewOpen"
         end,
         desc = "Diff Index",
@@ -303,13 +231,6 @@ return {
       {
         "<leader>dm",
         function()
-          local function toggle_diffview(cmd)
-            if next(require("diffview.lib").views) == nil then
-              vim.cmd(cmd)
-            else
-              vim.cmd "DiffviewClose"
-            end
-          end
           toggle_diffview "DiffviewOpen origin/main...HEAD"
         end,
         desc = "Diff master",
@@ -317,13 +238,6 @@ return {
       {
         "<leader>df",
         function()
-          local function toggle_diffview(cmd)
-            if next(require("diffview.lib").views) == nil then
-              vim.cmd(cmd)
-            else
-              vim.cmd "DiffviewClose"
-            end
-          end
           toggle_diffview "DiffviewFileHistory %"
         end,
         desc = "Open diffs for current File",
@@ -359,8 +273,6 @@ return {
         override = {
           -- override the default lsp markdown formatter with Noice
           ["vim.lsp.util.convert_input_to_markdown_lines"] = true,
-          -- override the lsp markdown formatter with Noice
-          ["vim.lsp.util.stylize_markdown"] = true,
           -- override cmp documentation with Noice (needs the other options to work)
           ["cmp.entry.get_documentation"] = true,
         },
@@ -445,14 +357,6 @@ return {
     config = true,
   },
   {
-    "jake-stewart/multicursor.nvim",
-    event = { "bufRead", "bufEnter" },
-    branch = "1.0",
-    config = function()
-      require "configs.multicursor"
-    end,
-  },
-  {
     "nvim-focus/focus.nvim",
     version = "*",
     event = "bufEnter",
@@ -483,7 +387,7 @@ return {
     "jay-babu/mason-nvim-dap.nvim",
     event = "VeryLazy",
     dependencies = {
-      "williamboman/mason.nvim",
+      "mason-org/mason.nvim",
       "mfussenegger/nvim-dap",
     },
     opts = {
@@ -717,7 +621,7 @@ return {
     },
   },
   {
-    "echasnovski/mini.nvim",
+    "nvim-mini/mini.nvim",
     version = false,
   },
   {
