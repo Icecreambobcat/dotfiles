@@ -221,8 +221,6 @@ brew "kdash-rs/kdash/kdash"
 brew "osx-cross/arm/arm-gcc-bin@15"
 # Image editing and design software
 cask "affinity"
-# Chromium based browser
-cask "arc"
 # A cross-platform CLI for managing BetterDiscord.
 cask "betterdiscord/tap/bdcli", trusted: true
 # 3D creation suite
