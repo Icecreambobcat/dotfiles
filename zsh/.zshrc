@@ -22,8 +22,6 @@ zstyle :omz:plugins:ssh-agent ssh-add-args --apple-load-keychain
 
 ENABLE_CORRECTION="false"
 HIST_STAMPS="dd.mm.yyyy"
-ZSH_THEME_TERM_TITLE_IDLE="~"
-ZSH_THEME_TERM_TAB_TITLE_IDLE="~"
 
 VI_MODE_RESET_PROMPT_ON_MODE_CHANGE=true
 VI_MODE_SET_CURSOR=true
@@ -63,8 +61,14 @@ plugins=(
 fpath+=("$HOME/.config/zsh/comps")
 
 # Export picker settings before plugins (including zoxide) initialise.
+# shuck: source=fzf.zsh
 source "$HOME/.config/zsh/fzf.zsh"
+# shuck: source=../../.oh-my-zsh/oh-my-zsh.sh
 source "$ZSH/oh-my-zsh.sh"
+
+# OMZ sets its own idle titles in lib/termsupport.zsh.
+ZSH_THEME_TERM_TITLE_IDLE="~"
+ZSH_THEME_TERM_TAB_TITLE_IDLE="~"
 
 # Load the FZF integration once, before fzf-tab.
 source <(fzf --zsh)
@@ -190,6 +194,7 @@ w () {
 }
 
 # Yabai maintenance helpers (definitions only).
+# shuck: source=yabai.zsh
 source "$HOME/.config/zsh/yabai.zsh"
 
 y () {
