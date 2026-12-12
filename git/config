@@ -8,8 +8,6 @@
 	gpgSign = true
 [init]
 	defaultBranch = main
-[core]
-	excludesfile = /Users/icecreambobcat/.config/git/ignore
 [credential "https://github.com"]
 	helper = 
 	helper = !/opt/homebrew/bin/gh auth git-credential

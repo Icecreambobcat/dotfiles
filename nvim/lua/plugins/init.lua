@@ -150,7 +150,7 @@ return {
       end,
     },
   },
-  --
+  -- Keep the nvim-cmp fallback while Blink remains opt-in.
   -- {
   --   "hrsh7th/nvim-cmp",
   --   dependencies = {
@@ -187,14 +187,6 @@ return {
     "saghen/blink.cmp",
     event = { "InsertEnter", "CmdlineEnter" },
     build = "cargo build --release",
-    dependencies = {
-      -- {
-      --   "saghen/blink.compat",
-      --   version = "*",
-      --   -- make sure to set opts so that lazy.nvim calls blink.compat's setup
-      --   opts = {},
-      -- },
-    },
     opts = {
       enabled = function()
         return not vim.tbl_contains({ "DressingSelect", "DressingInput" }, vim.bo.filetype)
@@ -359,7 +351,7 @@ return {
   {
     "nvim-focus/focus.nvim",
     version = "*",
-    event = "bufEnter",
+    event = "BufEnter",
     config = function()
       require "configs.focusss"
     end,
@@ -406,7 +398,7 @@ return {
       "rcarriga/nvim-dap-ui",
     },
     config = function(_, _)
-      local path = "~/.local/share/nvim/mason/packages/debugpy/venv/bin/python3"
+      local path = vim.fs.joinpath(vim.fn.stdpath "data", "mason", "packages", "debugpy", "venv", "bin", "python3")
       require("dap-python").setup(path)
     end,
   },
@@ -629,7 +621,7 @@ return {
     config = function()
       require "configs.linter"
     end,
-    event = "bufEnter",
+    event = "BufEnter",
     keys = {
       {
         "<leader>==",
@@ -638,22 +630,26 @@ return {
         function()
           local lint = require "lint"
           local bufnr = vim.api.nvim_get_current_buf()
-          local linter = lint.linters_by_ft[vim.bo.filetype]
-
-          if linter ~= nil then
-            local ns = lint.get_namespace(linter[1])
-            -- Check if diagnostics exist for the linter's namespace
-            local diagnostics = vim.diagnostic.get(bufnr, { namespace = ns })
-
-            if #diagnostics > 0 then
-              vim.diagnostic.reset(ns, bufnr)
-              print "Lint diagnostics cleared"
-            else
-              lint.try_lint()
-              print "Linting..."
-            end
-          else
+          local linters = lint.linters_by_ft[vim.bo.filetype]
+          if not linters or #linters == 0 then
             print "No configured linters for this filetype"
+            return
+          end
+
+          local cleared = false
+          for _, name in ipairs(linters) do
+            local ns = lint.get_namespace(name)
+            if #vim.diagnostic.get(bufnr, { namespace = ns }) > 0 then
+              vim.diagnostic.reset(ns, bufnr)
+              cleared = true
+            end
+          end
+
+          if cleared then
+            print "Lint diagnostics cleared"
+          else
+            lint.try_lint()
+            print "Linting..."
           end
         end,
       },
@@ -678,7 +674,7 @@ return {
   {
     "folke/todo-comments.nvim",
     dependencies = { "nvim-lua/plenary.nvim" },
-    event = "bufEnter",
+    event = "BufEnter",
     opts = {},
     keys = {
       {
@@ -704,7 +700,7 @@ return {
   },
   {
     "aznhe21/actions-preview.nvim",
-    event = "bufEnter",
+    event = "BufEnter",
     opts = {
       highlight_command = {
         function()

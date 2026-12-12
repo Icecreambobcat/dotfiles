@@ -26,7 +26,6 @@ export EDITOR="nvim"
 export LDFLAGS="-L/opt/homebrew/opt/llvm/lib -L/opt/homebrew/lib"
 export CPPFLAGS="-I/opt/homebrew/opt/llvm/include -I/opt/homebrew/include"
 export CMAKE_PREFIX_PATH="/opt/homebrew/opt/llvm"
-export GPG_TTY=$(tty)
 export YABAI_CERT="yabai-cert"
 
 export PYTHON_HISTORY=/dev/null

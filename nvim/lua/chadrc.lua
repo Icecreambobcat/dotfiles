@@ -128,6 +128,7 @@ local options = {
       "postgres-language-server",
       "prettier",
       "pyright",
+      "shuck",
       "stylua",
       "texlab",
       "typescript-language-server",

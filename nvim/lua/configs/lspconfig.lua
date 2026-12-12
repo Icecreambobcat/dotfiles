@@ -1,18 +1,9 @@
--- Import dependencies
-local on_attach = require("nvchad.configs.lspconfig").on_attach
-local on_init = require("nvchad.configs.lspconfig").on_init
-local capabilities = require("nvchad.configs.lspconfig").capabilities
-require("nvchad.configs.lspconfig").defaults()
-
--- local lspconfig = require "lspconfig"
--- local cmp_nvim_lsp = require "cmp_nvim_lsp"
-
--- Extend capabilities with nvim-cmp support
--- capabilities = cmp_nvim_lsp.default_capabilities(capabilities)
+local lsp = require "nvchad.configs.lspconfig"
+local on_attach, on_init, capabilities = lsp.on_attach, lsp.on_init, lsp.capabilities
+lsp.defaults()
 
 -- LSP servers with default config
-local servers = { "html", "cssls", "pyright", "clangd", "texlab", "bashls", "markdown_oxide", "ts_ls", "postgres_lsp", "jsonls" }
--- local servers = { "html", "cssls", "pyright", "clangd", "texlab", "bashls", "ltex", "markdown_oxide", "ts_ls" }
+local servers = { "html", "cssls", "pyright", "clangd", "texlab", "bashls", "shuck", "markdown_oxide", "ts_ls", "postgres_lsp", "jsonls" }
 
 -- Specific LSP configurations
 -- Typescript (tsserver)
@@ -22,26 +13,19 @@ vim.lsp.config("ts_ls", {
   capabilities = capabilities,
 })
 
--- ltex
--- vim.lsp.config("ltex", {
---   on_attach = on_attach,
---   on_init = on_init,
---   capabilities = capabilities,
---
---   filetypes = { "tex", "md", "markdown" },
---   settings = {
---     ltex = {
---       language = "en-AU",
---     },
---   },
--- })
-
 -- bashls
 vim.lsp.config("bashls", {
   on_attach = on_attach,
   on_init = on_init,
   capabilities = capabilities,
-  filetypes = { "sh", "bash", "zsh" },
+  filetypes = { "sh", "bash" },
+})
+
+vim.lsp.config("shuck", {
+  on_attach = on_attach,
+  on_init = on_init,
+  capabilities = capabilities,
+  filetypes = { "zsh" },
 })
 
 -- Markdown with additional capabilities

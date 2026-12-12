@@ -1,8 +1,9 @@
-clear
-if [ $TERM = "xterm-kitty" ]; then
-    # unimatrix -c cyan -wfo -s 95 -u '▁▂▃▄▅▆▇█' -l muuuuuuuu
-    fastfetch
-    echo -e "\033[1;91m--> INCOMING_MSG: \033[1;94mVim keybinds are enabled. Brought to you by yours truely, \033[1;92mIcecreambobcat.\n\033[0m"
+ff() {
+    clear && fastfetch && print -r -- $'\033[1;91m--> INCOMING_MSG: \033[1;94mVim keybinds are enabled. Brought to you by yours truly, \033[1;92mIcecreambobcat.\n\033[0m'
+}
+
+if [[ -t 1 && $TERM == xterm-kitty ]]; then
+    ff
 fi
 
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
@@ -21,6 +22,11 @@ zstyle :omz:plugins:ssh-agent ssh-add-args --apple-load-keychain
 
 ENABLE_CORRECTION="false"
 HIST_STAMPS="dd.mm.yyyy"
+ZSH_THEME_TERM_TITLE_IDLE="~"
+ZSH_THEME_TERM_TAB_TITLE_IDLE="~"
+
+VI_MODE_RESET_PROMPT_ON_MODE_CHANGE=true
+VI_MODE_SET_CURSOR=true
 
 plugins=(
     git
@@ -101,35 +107,30 @@ zstyle ':fzf-tab:*' group-colors $FZF_TAB_GROUP_COLORS
 unset COLOURS
 unset FZF_TAB_GROUP_COLORS
 
-# Autosuggestions and config items
-source "${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+# Configure autosuggestions before loading the plugin.
 ZSH_AUTOSUGGEST_STRATEGY=(
     history
     completion
 )
+source "${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
 bindkey '^ ' autosuggest-accept
-
-ZSH_THEME_TERM_TITLE_IDLE="~"
-ZSH_THEME_TERM_TAB_TITLE_IDLE="~"
-
-VI_MODE_RESET_PROMPT_ON_MODE_CHANGE=true
-VI_MODE_SET_CURSOR=true
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
 _opacity_hack() {
-    if [[ -n $KITTY_WINDOW_ID ]]; then
-        local rc=0
-        kitten @ set-background-opacity 1.0
-        command "$@" || rc=$?
-        kitten @ set-background-opacity 0.925
-        return $rc
-    else
+    if [[ -z ${KITTY_WINDOW_ID-} ]]; then
         command "$@"
+        return
     fi
-}
 
+    kitten @ set-background-opacity 1.0
+    {
+        command "$@"
+        } always {
+        kitten @ set-background-opacity 0.925
+    }
+}
 # Use Kitty's SSH kitten inside Kitty.
 if [[ -n ${KITTY_WINDOW_ID-} ]]; then
     alias ssh="kitten ssh"
@@ -157,12 +158,10 @@ alias prosv5='PYTHONWARNINGS="ignore:pkg_resources is deprecated as an API" pros
 setopt extended_glob
 
 poetry_env() {
-    eval $(poetry env activate)
+    eval "$(poetry env activate)"
 }
 
 t() { command tre "$@" -e nvim && source "/tmp/tre_aliases_$USER" 2>/dev/null; }
-
-ff() { clear && fastfetch && echo -e "\033[1;91m--> INCOMING_MSG: \033[1;94mVim keybinds are enabled. Brought to you by yours truely, \033[1;92mIcecreambobcat.\n\033[0m" }
 
 f() {
     fzf --style full \
@@ -211,13 +210,13 @@ zpipe () {
     if [ -z "$1" ]; then
         zellij pipe;
     else
-        zellij pipe -p $1;
+        zellij pipe -p "$1";
     fi
 }
 
 gitnr () {
     if [[ $1 == create ]] &&
-       [[ $(git rev-parse --is-inside-work-tree 2>/dev/null) == true ]]; then
+    [[ $(git rev-parse --is-inside-work-tree 2>/dev/null) == true ]]; then
         shift
         command gitnr create "$@" -f "$(git rev-parse --show-toplevel)/.gitignore"
     elif [[ $# == 0 ]]; then

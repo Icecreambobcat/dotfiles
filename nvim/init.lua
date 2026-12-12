@@ -36,55 +36,33 @@ vim.schedule(function()
   require "mappings"
 end)
 
--- Array of file names indicating root directory. Modify to your liking.
 local root_names = { ".git", "Makefile", "ROOTFILE.ROOTFILE" }
 
-local set_root = function()
-  -- Get directory path to start search from
-  local path = vim.api.nvim_buf_get_name(0)
-  if path == "" then
-    return
-  end
-  path = vim.fs.dirname(path)
+vim.api.nvim_create_autocmd("BufEnter", {
+  group = vim.api.nvim_create_augroup("MyAutoRoot", { clear = true }),
+  callback = function(args)
+    if vim.bo[args.buf].buftype ~= "" or vim.api.nvim_buf_get_name(args.buf) == "" then
+      return
+    end
 
-  -- Search upward for root directory
-  local root_file = vim.fs.find(root_names, { path = path, upward = true })[1]
-  local root
-  if root_file == nil then
-    -- No root file found, set to user's home directory
-    root = os.getenv "HOME"
-  else
-    root = vim.fs.dirname(root_file)
-  end
-
-  -- Set current directory
-  vim.fn.chdir(root)
-end
-
-local root_augroup = vim.api.nvim_create_augroup("MyAutoRoot", {})
-vim.api.nvim_create_autocmd("BufEnter", { group = root_augroup, callback = set_root })
-
-local autocmd = vim.api.nvim_create_autocmd
-
-autocmd({ "BufEnter", "BufWinEnter", "FileType" }, {
-  callback = function()
-    local current_lang = vim.bo.filetype
-    if current_lang == "tex" or current_lang == "md" then
-      vim.o.conceallevel = 2
-    else
-      vim.o.conceallevel = 0
+    -- Equal priority: the nearest marker wins.
+    local root = vim.fs.root(args.buf, { root_names }) or vim.env.HOME
+    if root ~= vim.fn.getcwd() then
+      vim.fn.chdir(root)
     end
   end,
 })
 
--- autocmd("BufDelete", {
---   callback = function()
---     local bufs = vim.t.bufs
---     if #bufs == 1 and vim.api.nvim_buf_get_name(bufs[1]) == "" then
---       require("snacks").dashboard()
---     end
---   end,
--- })
+local concealed = { tex = true, plaintex = true, latex = true, markdown = true }
+vim.api.nvim_create_autocmd({ "BufWinEnter", "FileType" }, {
+  group = vim.api.nvim_create_augroup("FileConceal", { clear = true }),
+  callback = function(args)
+    if args.buf == vim.api.nvim_get_current_buf() then
+      vim.wo.conceallevel = concealed[vim.bo[args.buf].filetype] and 2 or 0
+    end
+  end,
+})
+
 
 local highlight_group = vim.api.nvim_create_augroup("YankHighlight", { clear = true })
 vim.api.nvim_create_autocmd("TextYankPost", {
@@ -133,17 +111,5 @@ vim.api.nvim_create_autocmd("FileType", {
   pattern = { "tex", "plaintex", "latex" },
   callback = function(args)
     vim.treesitter.stop(args.buf)
-  end,
-})
-
--- Re-enable Tree-sitter when entering non-LaTeX buffers
-vim.api.nvim_create_autocmd("BufEnter", {
-  group = latex_ts_disabled,
-  callback = function(args)
-    local ft = vim.bo[args.buf].filetype
-
-    if not vim.tbl_contains({ "tex", "plaintex", "latex" }, ft) then
-      pcall(vim.treesitter.start, args.buf)
-    end
   end,
 })
