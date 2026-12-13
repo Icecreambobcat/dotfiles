@@ -7,3 +7,9 @@
 [submodule "raycast-skills/anthropic"]
 	path = raycast-skills/anthropic
 	url = git@github.com:anthropics/skills.git
+[submodule "raycast-skills/openai"]
+	path = raycast-skills/openai
+	url = git@github.com:openai/skills.git
+[submodule "raycast-skills/superpowers"]
+	path = raycast-skills/superpowers
+	url = git@github.com:obra/superpowers.git
