@@ -42,6 +42,9 @@ yabai -m rule --apply
 
 yabai -m config layout bsp
 
+# Give each League match its own Space and restore Borderless on return.
+/bin/zsh "$HOME/.config/yabai/league-match.zsh" install
+
 borders &
 
 echo "yabai configuration loaded.."
