@@ -100,6 +100,24 @@ case "$1" in
     for suffix in return desktop window_destroyed window_minimized; do
       ym signal --remove "league-match-$suffix" 2>/dev/null || :
     done
+    # Focus the matchmaking client before Space removal can renumber Spaces.
+    client_info=$(ym query --windows | jq -er '
+      first(.[] | select(.app=="League of Legends" and .subrole=="AXStandardWindow" and .space>0)
+        | "\(.id) \(.pid) \(.space)") // empty') || client_info=""
+    if [[ -n $client_info ]]; then
+      read -r client ui dest <<< "$client_info"
+      if [[ "$(ps -p "$ui" -o comm=)" == */MacOS/LeagueClientUx ]]; then
+        ym space --focus "$dest" 2>/dev/null || :
+        ym window "$client" --deminimize 2>/dev/null || :
+        osascript -l JavaScript -e 'ObjC.import("AppKit")
+          function run(argv) {
+            const app = $.NSRunningApplication.runningApplicationWithProcessIdentifier(Number(argv[0]))
+            if (app.hidden) app.unhide
+            app.activateWithOptions(0)
+          }' "$ui" || :
+        ym window --focus "$client" || :
+      fi
+    fi
     [[ $owned != 0 ]] || exit 0
     label="league-match-$pid"
     info=$(ym query --spaces --space "$label") || exit 0
