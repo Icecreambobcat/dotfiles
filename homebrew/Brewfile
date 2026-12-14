@@ -277,6 +277,8 @@ cask "kitty"
 cask "knockknock"
 # Free and open-source painting and sketching program
 cask "krita"
+# Multiplayer online battle arena game
+cask "league-of-legends"
 # Free cross-platform office suite, fresh version
 cask "libreoffice"
 # Discover, download, and run local LLMs
