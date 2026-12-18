@@ -313,6 +313,8 @@ cask "pearcleaner"
 cask "protonvpn"
 # Control your tools with a few keystrokes
 cask "raycast"
+# Client for AI coding agents
+cask "raycast-agents"
 # Tool that provides consistent, highly configurable symbols for apps
 cask "sf-symbols"
 # Porting tool, to make Windows programs/games into native apps
