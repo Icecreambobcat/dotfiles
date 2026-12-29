@@ -150,39 +150,6 @@ return {
       end,
     },
   },
-  -- Keep the nvim-cmp fallback while Blink remains opt-in.
-  -- {
-  --   "hrsh7th/nvim-cmp",
-  --   dependencies = {
-  --     "lukas-reineke/cmp-rg",
-  --     "micangl/cmp-vimtex",
-  --   },
-  --   event = { "InsertEnter", "CmdlineEnter" },
-  --   opts = function()
-  --     return require "configs.cmpconf"
-  --   end,
-  --   config = function(_, opts)
-  --     local cmp = require "cmp"
-  --     cmp.setup.cmdline("/", {
-  --       mapping = cmp.mapping.preset.cmdline(),
-  --       sources = {
-  --         { name = "buffer" },
-  --       },
-  --     })
-  --
-  --     -- `:` cmdline setup
-  --     cmp.setup.cmdline(":", {
-  --       mapping = cmp.mapping.preset.cmdline(),
-  --       sources = cmp.config.sources({
-  --         { name = "path" },
-  --       }, {
-  --         { name = "cmdline" },
-  --       }),
-  --     })
-  --     require("cmp").setup(opts)
-  --   end,
-  -- },
-  { import = "nvchad.blink.lazyspec" },
   {
     "saghen/blink.cmp",
     event = { "InsertEnter", "CmdlineEnter" },
