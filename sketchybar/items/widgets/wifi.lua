@@ -215,10 +215,16 @@ local function toggle_details()
 		sbar.exec("ipconfig getifaddr en0", function(result)
 			ip:set({ label = result })
 		end)
-		-- sbar.exec("ipconfig getsummary en0 | awk -F ' SSID : '  '/ SSID : / {print $2}'", function(result)
-		-- sbar.exec("en=\"$(networksetup -listallhardwareports | awk '/Wi-Fi|AirPort/{getline; print $NF}')\"; ipconfig getsummary \"$en\" | grep -Fxq \"  Active : FALSE\" || networksetup -listpreferredwirelessnetworks \"$en\" | sed -n '2s/^\t//p'", function(result)
-		sbar.exec("networksetup -listpreferredwirelessnetworks en0 | sed -n '2s/^\t//p'", function(result)
-			ssid:set({ label = result })
+		ssid:set({ label = "…" })
+		sbar.exec([[
+			"$CONFIG_DIR/helpers/wifi/bin/WiFiSSID.app/Contents/MacOS/WiFiSSID" 2>/dev/null ||
+			if /usr/sbin/ipconfig getsummary en0 | grep -q 'LinkStatusActive : TRUE'; then
+				echo Connected
+			else
+				echo Disconnected
+			fi
+		]], function(result)
+			ssid:set({ label = result:gsub("[\r\n]+$", "") })
 		end)
 		sbar.exec("networksetup -getinfo Wi-Fi | awk -F 'Subnet mask: ' '/^Subnet mask: / {print $2}'", function(result)
 			mask:set({ label = result })
@@ -238,7 +244,8 @@ wifi:subscribe("mouse.exited.global", hide_details)
 
 local function copy_label_to_clipboard(env)
 	local label = sbar.query(env.NAME).label.value
-	sbar.exec('echo "' .. label .. '" | pbcopy')
+	local quoted = "'" .. label:gsub("'", "'\\''") .. "'"
+	sbar.exec("printf '%s' " .. quoted .. " | pbcopy")
 	sbar.set(env.NAME, { label = { string = icons.clipboard, align = "center" } })
 	sbar.delay(1, function()
 		sbar.set(env.NAME, { label = { string = label, align = "right" } })
