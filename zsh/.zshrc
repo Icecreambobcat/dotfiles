@@ -197,6 +197,9 @@ w () {
 # shuck: source=yabai.zsh
 source "$HOME/.config/zsh/yabai.zsh"
 
+# shuck: source=sketchybar.zsh
+source "$HOME/.config/zsh/sketchybar.zsh"
+
 y () {
     local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
     command yazi "$@" --cwd-file="$tmp"

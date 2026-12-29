@@ -112,7 +112,7 @@ for i = 1, 10, 1 do
 	end)
 
 	space:subscribe("mouse.clicked", function(env)
-		if env.BUTTON == "other" then
+		if env.BUTTON == "middle" then
 				popup_requested = not popup_requested
 				popup_revision = popup_revision + 1
 				if popup_requested then
