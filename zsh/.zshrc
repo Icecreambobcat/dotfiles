@@ -12,7 +12,7 @@ fi
 
 export ZSH="$HOME/.oh-my-zsh"
 
-ZSH_THEME="powerlevel10k/powerlevel10k"
+ZSH_THEME=""
 
 zstyle ':omz:update' mode auto      # update automatically without asking
 # zstyle ':omz:plugins:alias-finder' autoload yes
@@ -65,6 +65,7 @@ fpath+=("$HOME/.config/zsh/comps")
 source "$HOME/.config/zsh/fzf.zsh"
 # shuck: source=../../.oh-my-zsh/oh-my-zsh.sh
 source "$ZSH/oh-my-zsh.sh"
+source "${HOMEBREW_PREFIX:-/opt/homebrew}/share/powerlevel10k/powerlevel10k.zsh-theme"
 
 # OMZ sets its own idle titles in lib/termsupport.zsh.
 ZSH_THEME_TERM_TITLE_IDLE="~"

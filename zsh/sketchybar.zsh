@@ -1,3 +1,18 @@
+# Homebrew ranks all HEAD builds equally, so brew pin can select an older keg.
+_sketchybar_align_pin() {
+    emulate -L zsh
+    setopt extended_glob
+
+    local pin="/opt/homebrew/var/homebrew/pinned/sketchybar" keg
+    keg="$(realpath /opt/homebrew/opt/sketchybar)" || return 1
+    [[ -L "$pin" && "$keg" == /opt/homebrew/Cellar/sketchybar/HEAD-[0-9a-f]## &&
+       "$keg/bin/sketchybar" -ef /opt/homebrew/bin/sketchybar ]] || return 1
+    [[ "$pin" -ef "$keg" ]] && return 0
+
+    /bin/ln -sfn "../../../Cellar/sketchybar/${keg:t}" "$pin" || return 1
+    [[ "$pin" -ef "$keg" ]]
+}
+
 # Upgrade the Homebrew HEAD build without resetting an existing grant.
 sketchybar_upgrade() {
     emulate -L zsh
@@ -19,10 +34,10 @@ sketchybar_upgrade() {
         HOMEBREW_NO_INSTALL_CLEANUP=1 HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1 \
             brew upgrade --fetch-HEAD "$formula" || upgrade_rc=$?
     } always {
-        brew pin "$formula" || pin_rc=$?
+        brew pin "$formula" && _sketchybar_align_pin || pin_rc=$?
     }
     if (( pin_rc != 0 )); then
-        print -u2 "Failed to re-pin $formula"
+        print -u2 "Failed to pin $formula to the active HEAD build"
         return "$pin_rc"
     fi
     (( upgrade_rc == 0 )) || return "$upgrade_rc"
