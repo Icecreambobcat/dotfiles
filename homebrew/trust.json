@@ -6,7 +6,8 @@
     "jackielii/tap",
     "kdash-rs/kdash",
     "osx-cross/arm",
-    "sikarugir-app/sikarugir"
+    "sikarugir-app/sikarugir",
+    "stuible/tap"
   ],
   "trustedformulae": [
     "anomalyco/tap/opencode",
@@ -21,6 +22,7 @@
   ],
   "trustedcasks": [
     "betterdiscord/tap/bdcli",
-    "sikarugir-app/sikarugir/sikarugir"
+    "sikarugir-app/sikarugir/sikarugir",
+    "stuible/tap/disbar"
   ]
 }

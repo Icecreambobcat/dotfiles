@@ -7,6 +7,7 @@ tap "jackielii/tap", trusted: true
 tap "kdash-rs/kdash", trusted: true
 tap "osx-cross/arm", trusted: true
 tap "sikarugir-app/sikarugir", "https://github.com/Sikarugir-App/homebrew-sikarugir", trusted: true
+tap "stuible/tap", trusted: true
 # Static analysis and lint tool, for (ba)sh scripts
 brew "shellcheck"
 # Static checker for GitHub Actions workflow files
@@ -235,6 +236,8 @@ cask "codex"
 cask "copilot-cli"
 # Browser for SQLite databases
 cask "db-browser-for-sqlite"
+# Hides the macOS Protection Override Live Activity and menu bar icon
+cask "stuible/tap/disbar", trusted: true
 # Voice and text chat software
 cask "discord"
 # App to build and share containerised applications and microservices
