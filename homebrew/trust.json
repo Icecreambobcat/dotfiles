@@ -12,6 +12,7 @@
   "trustedformulae": [
     "anomalyco/tap/opencode",
     "christian-sc26/formulae/yabai",
+    "felixkratz/formulae/sketchybar",
     "icecreambobcat/personal/synctex",
     "icecreambobcat/personal/zathura",
     "icecreambobcat/personal/zathura-cb",
