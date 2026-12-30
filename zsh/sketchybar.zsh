@@ -1,71 +1,65 @@
-# Homebrew ranks all HEAD builds equally, so brew pin can select an older keg.
-_sketchybar_align_pin() {
-    emulate -L zsh
-    setopt extended_glob
-
-    local pin="/opt/homebrew/var/homebrew/pinned/sketchybar" keg
-    keg="$(realpath /opt/homebrew/opt/sketchybar)" || return 1
-    [[ -L "$pin" && "$keg" == /opt/homebrew/Cellar/sketchybar/HEAD-[0-9a-f]## &&
-       "$keg/bin/sketchybar" -ef /opt/homebrew/bin/sketchybar ]] || return 1
-    [[ "$pin" -ef "$keg" ]] && return 0
-
-    /bin/ln -sfn "../../../Cellar/sketchybar/${keg:t}" "$pin" || return 1
-    [[ "$pin" -ef "$keg" ]]
+_sketchybar_binary() {
+    local file
+    file=$(realpath /opt/homebrew/bin/sketchybar) || return 1
+    [[ $file =~ '^/opt/homebrew/Cellar/sketchybar/HEAD-[0-9a-f]+/bin/sketchybar$' ]] && print -r -- "$file"
 }
 
-# Upgrade the Homebrew HEAD build without resetting an existing grant.
 sketchybar_upgrade() {
     emulate -L zsh
-    setopt err_return pipe_fail extended_glob
+    setopt err_return
 
-    local formula="felixkratz/formulae/sketchybar"
-    local binary="/opt/homebrew/bin/sketchybar"
-    local tcc="/opt/homebrew/bin/tccutil"
+    local formula=felixkratz/formulae/sketchybar
+    local pin=/opt/homebrew/var/homebrew/pinned/sketchybar
+    local tcc=/opt/homebrew/bin/tccutil
     local db="/Library/Application Support/com.apple.TCC/TCC.db"
-    local count="SELECT count(*) FROM access WHERE service='kTCCServiceAccessibility' AND client_type=1"
-    local old_binary new_binary granted
+    local ax=kTCCServiceAccessibility screen=kTCCServiceScreenCapture
+    local old_binary new_binary keg service enabled retries=30 rc=0 pin_rc=0
 
-    old_binary="$(realpath "$binary")" || return 1
-    [[ "$old_binary" == /opt/homebrew/Cellar/sketchybar/HEAD-[0-9a-f]##/bin/sketchybar ]] || return 1
-    sudo -v || return 1
-    local upgrade_rc=0 pin_rc=0
-    brew unpin "$formula" || return 1
+    old_binary=$(_sketchybar_binary)
+    sudo -v
+    brew unpin "$formula"
     {
         HOMEBREW_NO_INSTALL_CLEANUP=1 HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1 \
-            brew upgrade --fetch-HEAD "$formula" || upgrade_rc=$?
+            brew upgrade --fetch-HEAD "$formula" || rc=$?
     } always {
-        brew pin "$formula" && _sketchybar_align_pin || pin_rc=$?
+        brew pin "$formula" || pin_rc=$?
     }
-    if (( pin_rc != 0 )); then
-        print -u2 "Failed to pin $formula to the active HEAD build"
-        return "$pin_rc"
-    fi
-    (( upgrade_rc == 0 )) || return "$upgrade_rc"
+    (( pin_rc == 0 )) || return "$pin_rc"
 
-    new_binary="$(realpath "$binary")" || return 1
-    [[ "$new_binary" == /opt/homebrew/Cellar/sketchybar/HEAD-[0-9a-f]##/bin/sketchybar ]] || return 1
-    granted="$count AND client='$new_binary' AND auth_value=2 AND indirect_object_identifier='UNUSED';"
-    if [[ "$(sudo sqlite3 -readonly "$db" "$granted")" != 1 ]]; then
-        # tccutil can exit 1 after committing. Check the actual row.
-        sudo "$tcc" -i "$new_binary" -e "$new_binary" || [[ $? == 1 ]] || return 1
-        [[ "$(sudo sqlite3 -readonly "$db" "$granted")" == 1 ]] || {
-            print -u2 "Accessibility grant not verified for $new_binary"
+    # Homebrew can pin an older HEAD keg. Use the active binary's keg instead.
+    new_binary=$(_sketchybar_binary)
+    keg=${new_binary:h:h}
+    [[ -L $pin && $keg -ef /opt/homebrew/opt/sketchybar ]]
+    [[ $pin -ef $keg ]] || /bin/ln -sfn "../../../Cellar/sketchybar/${keg:t}" "$pin"
+    (( rc == 0 )) || return "$rc"
+
+    local rows="FROM access WHERE client_type=1 AND service IN ('$ax', '$screen')"
+    local grants="SELECT service $rows AND client='$new_binary' AND auth_value=2
+        AND indirect_object_identifier='UNUSED' GROUP BY service HAVING count(*)=1"
+    enabled=$(sudo sqlite3 -readonly "$db" "$grants")
+    for service in "$ax" "$screen"; do
+        [[ $enabled == *"$service"* ]] && continue
+        # tccutil can exit 1 after committing. Verify the grant instead.
+        sudo "$tcc" -s "$service" -i "$new_binary" -e "$new_binary" || [[ $? == 1 ]]
+        enabled=$(sudo sqlite3 -readonly "$db" "$grants")
+        [[ $enabled == *"$service"* ]] || {
+            print -u2 "$service grant not verified for $new_binary"
             return 1
         }
-    fi
+    done
 
-    brew services restart "$formula" || return 1
-    local attempt
-    for attempt in {1..30}; do
-        "$new_binary" --query bar >/dev/null 2>&1 && break
+    brew services restart "$formula"
+    until "$new_binary" --query bar >/dev/null 2>&1; do
+        (( retries-- > 0 )) || { print -u2 "SketchyBar did not respond"; return 1; }
         sleep 0.2
     done
-    "$new_binary" --query bar >/dev/null || return 1
 
-    if [[ "$old_binary" != "$new_binary" ]]; then
-        sudo "$tcc" -r "$old_binary" || [[ $? == 1 ]] || return 1
-        [[ "$(sudo sqlite3 -readonly "$db" "$count AND client='$old_binary';")" == 0 ]] || {
-            print -u2 "Old grant still present: $old_binary"
+    if [[ $old_binary != "$new_binary" ]]; then
+        for service in "$ax" "$screen"; do
+            sudo "$tcc" -s "$service" -r "$old_binary" || [[ $? == 1 ]]
+        done
+        [[ $(sudo sqlite3 -readonly "$db" "SELECT count(*) $rows AND client='$old_binary';") == 0 ]] || {
+            print -u2 "Old grants still present: $old_binary"
             return 1
         }
     fi
