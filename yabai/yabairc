@@ -28,13 +28,6 @@ yabai -m config mouse_follows_focus        off            \
                 window_gap                 10             \
                 external_bar all:46:0
 
-# Exclude problematic apps from being managed:
-# yabai -m rule --add app="^(LuLu|Calculator|Software Update|Dictionary|VLC|System Preferences|System Settings|zoom.us|Photo Booth|Archive Utility|Python|LibreOffice|App Store|Steam|Alfred|Activity Monitor)$" manage=off
-# yabai -m rule --add label="Finder" app="^Finder$" title="(Co(py|nnect)|Move|Info|Pref)" manage=off
-# yabai -m rule --add label="Safari" app="^Safari$" title="^(General|(Tab|Password|Website|Extension)s|AutoFill|Se(arch|curity)|Privacy|Advance)$" manage=off
-# yabai -m rule --add label="About This Mac" app="System Information" title="About This Mac" manage=off
-# yabai -m rule --add label="Select file to save to" app="^Inkscape$" title="Select file to save to" manage=off
-
 yabai -m rule --add label="Spotify" app="^Spotify$" scratchpad="Spotify" grid=72:64:1:1:62:70
 yabai -m rule --add label="Discord" app="^Discord$" title!="^Discord Updater$" scratchpad="Discord" grid=72:64:1:1:62:70
 yabai -m rule --add label="zen-pip" app="^Zen$" title="^Picture-in-Picture$" manage=off opacity=1.0
@@ -47,4 +40,4 @@ yabai -m config layout bsp
 
 borders &
 
-echo "yabai configuration loaded.."
+echo "yabai configuration loaded"

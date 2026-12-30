@@ -9,9 +9,12 @@ game='^League Of Legends$'
 is_game() {
   [[ "$1" == <-> && "$(ps -p "$1" -o comm=)" == */Game/League[oO]fLegends.app/Contents/MacOS/LeagueofLegends ]]
 }
+current_space() {
+  ym query --spaces --space | jq -er .id
+}
 focus_game() {
   is_game "$pid" || return 0
-  [[ "$(ym query --spaces --space | jq -r .id)" == "$bound" ]] || return 0
+  [[ "$(current_space)" == "$bound" ]] || return 0
   osascript -l JavaScript -e 'ObjC.import("AppKit")
     function run(argv) {
       if (argv[1] === "desktop" && ObjC.unwrap($.NSWorkspace.sharedWorkspace.frontmostApplication.executableURL.lastPathComponent) !== "Finder") return
@@ -78,7 +81,7 @@ case "$1" in
     ;;
   desktop)
     load_match || exit 0
-    ym query --spaces --space | jq -e --argjson id "$bound" '.id==$id' >/dev/null || exit 0
+    [[ "$(current_space)" == "$bound" ]] || exit 0
     ym query --windows --space | jq -e 'any(.[]; ."has-focus" and ."is-visible") | not' >/dev/null || exit 0
     focus_game desktop
     ;;
@@ -88,7 +91,7 @@ case "$1" in
     ;;
   bind)
     load_match && [[ $2 == "$pid" ]] && is_game "$pid" || exit 0
-    current=$(ym query --spaces --space | jq -er .id)
+    current=$(current_space)
     [[ $current != "$bound" ]] || exit 0
     [[ "$(osascript -l JavaScript -e 'ObjC.import("AppKit"); $.NSWorkspace.sharedWorkspace.frontmostApplication.processIdentifier')" == "$pid" ]] || exit 0
     bound=$current
